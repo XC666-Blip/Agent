@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-agent"
+version = "0.1.0"
+description = "本地运行的对话式数据分析 Agent CLI —— 用自然语言提问，自动生成并执行 pandas 代码、画图、给出洞察"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "data-agent" }]
+keywords = ["data-analysis", "agent", "cli", "pandas", "llm"]
+
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "openpyxl>=3.1",
+    "rich>=13.0",
+    "openai>=1.30",
+    "python-dotenv>=1.0",
+    "tabulate>=0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+data-agent = "data_agent.cli:main"
+
+[tool.setuptools]
+packages = ["data_agent"]
