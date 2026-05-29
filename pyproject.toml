@@ -3,14 +3,14 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "data-agent"
-version = "0.1.0"
-description = "本地运行的对话式数据分析 Agent CLI —— 用自然语言提问，自动生成并执行 pandas 代码、画图、给出洞察"
+name = "retail-brain"
+version = "0.2.0"
+description = "零售/电商数据分析大脑 —— 与 Claude Code 集成的 /brain 命令，用自然语言驱动自动分析并生成图文报告；另含独立对话式 data-agent CLI"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "data-agent" }]
-keywords = ["data-analysis", "agent", "cli", "pandas", "llm"]
+authors = [{ name = "retail-brain" }]
+keywords = ["data-analysis", "agent", "cli", "pandas", "llm", "retail", "ecommerce", "claude-code"]
 
 dependencies = [
     "pandas>=2.0",
@@ -28,6 +28,7 @@ dev = ["pytest>=7.0"]
 
 [project.scripts]
 data-agent = "data_agent.cli:main"
+retail-brain = "retail_brain.brain:main"
 
 [tool.setuptools]
-packages = ["data_agent"]
+packages = ["data_agent", "retail_brain", "retail_brain.analytics"]

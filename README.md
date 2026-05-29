@@ -1,173 +1,162 @@
-# 🤖 data-agent —— 本地对话式数据分析 Agent
+# 🧠 retail_brain —— 零售/电商数据分析大脑（Claude Code 集成）
 
-在终端里像跟 Claude 聊天一样分析你的数据文件。
+把 **Claude Code** 变成一个零售/电商行业的资深数据分析师。
 
-`cd` 到放数据文件的目录，运行 `data-agent`，然后用**自然语言**提问。
-Agent 会在后台调用大模型（LLM）自动生成 pandas/matplotlib 代码、**安全执行**、画图，并给出文字洞察。
+在 PowerShell 里 `cd` 到项目目录 → 输入 `claude` → 输入 `/brain 帮我分析库存`，
+系统就会**自动识别意图、定位 `raw_data/` 里的相关数据表、计算指标、生成带图表的分析报告**，
+并由 Claude 用业务语言总结关键发现、风险预警和行动建议。
 
 ```
-你> 各地区的销售额排名是怎样的？画个柱状图
+> /brain 帮我分析库存
 
-🤖 思路: 按地区分组求销售额总和并排序，绘制柱状图
-  df.groupby('地区')['销售额'].sum().sort_values().plot(kind='barh')
-  plt.title('各地区销售额')
-🖼️  图表已保存: data_agent_output/chart_20260529_xxxx.png
+🧠 已识别到 3 张表，定位到「库存表」+「订单明细」
+📊 计算周转天数、识别积压/缺货、ABC 分类…
+✅ 报告已生成：reports/report_xxxx.md
+
+关键发现：
+• 18 个 SKU 库存积压（周转 > 90 天），占用大量资金
+• 3 个 SKU 缺货预警（香水/智能手机/洗发水），需尽快补货
+• A 类商品仅 7 个 SKU 却占库存价值 70%，应重点管控
 ```
 
 ---
 
-## ✨ 四大模块
+## 🎯 调用流程（你描述的用法）
 
-| 模块 | 说明 |
+| 步骤 | 操作 |
 |------|------|
-| 📊 **数据预览** | 自动扫描当前目录数据文件，展示前几行、形状 |
-| 📈 **统计概览** | 描述性统计、缺失值报告、类别分布、强相关列对 |
-| 💬 **AI 问答** | 自然语言提问 → 自动生成并执行分析代码 |
-| 🖼️ **可视化** | 自动把生成的图表保存为 PNG 到 `data_agent_output/` |
+| 1️⃣ 启动 | 打开 PowerShell，`cd` 到本项目目录，输入 `claude` |
+| 2️⃣ 进入 Agent | 输入斜杠命令 `/brain` |
+| 3️⃣ 自助分析 | 直接说需求，如 `帮我分析库存` |
+| 4️⃣ 自动执行 | 识别"库存"→定位库存表和销量表→读取→匹配字段→算周转→出预警报告 |
 
-支持文件格式：`csv` `tsv` `xlsx` `xls` `json` `parquet`（CSV 自动识别 UTF-8 / GBK 编码，中文不乱码）。
+> 也可以一句话连写：`/brain 帮我分析库存`
 
 ---
 
-## 🚀 安装
+## 📊 覆盖的 8 大分析域（零售/电商）
 
-需要 **Python 3.9+**。
+| 分析域 | 触发关键字 | 产出 |
+|--------|-----------|------|
+| 📦 **库存** | 库存/周转/积压/缺货/补货 | 周转天数、积压&缺货预警、ABC 分类、补货建议 |
+| 💰 **销售** | 销售/销量/GMV/趋势/同环比 | 趋势图、月度同环比、品类/渠道贡献 |
+| 👥 **用户** | 用户/会员/RFM/复购/流失 | RFM 八大分群、复购率、高价值客户 |
+| 🛒 **商品** | 商品/爆款/动销/购物篮/毛利 | 爆款排行、长尾、毛利、购物篮关联 |
+| 📈 **运营** | 运营/转化/漏斗/客单价/连带 | GMV 拆解、转化漏斗、客单价分布 |
+| 🏪 **渠道** | 渠道/门店/区域/地区 | 渠道&门店&区域销售对比排名 |
+| 🎯 **营销** | 营销/活动/优惠券/折扣/ROI | 活动效果、优惠券核销、折扣力度 |
+| 🔮 **预测预警** | 预测/预警/异常/未来 | 销量趋势预测、3σ 异常检测 |
+
+**字段智能识别**：无需修改你的表头，工具会自动把 `商品编码/货号/SKU`、`实付金额/GMV/Amount`、
+`现有库存/结存/Stock` 等中英文列名映射到标准字段。
+
+---
+
+## 🚀 安装与配置
+
+需要 **Python 3.9+** 和 **[Claude Code](https://docs.anthropic.com/claude-code)**。
 
 ```bash
-# 1. 下载/解压本项目后，进入项目目录
-cd data-agent
+# 1. 进入项目目录
+cd retail-brain
 
-# 2. 安装（推荐用虚拟环境）
+# 2. 安装分析工具库
 pip install -e .
+
+# 3. 把你的数据文件放进 raw_data/（支持 csv/tsv/xlsx/xls/json/parquet）
+#    没有数据？先生成一套示例：
+python scripts/gen_sample_data.py
 ```
 
-安装后，`data-agent` 命令会全局可用。
-
-> Windows PowerShell 同样适用，命令完全一致。
+`.claude/commands/brain.md` 和 `CLAUDE.md` 已经放在项目里 —— 只要在本目录启动
+`claude`，`/brain` 命令和项目记忆就会自动生效。
 
 ---
 
-## 🔑 配置 LLM（必做一次）
+## 📖 使用方式
 
-复制配置模板并填入你的 API Key：
+### 方式一：在 Claude Code 里（推荐，符合你的预期）
 
 ```bash
-# Windows PowerShell
-copy .env.example .env
-
-# macOS / Linux
-cp .env.example .env
+cd 你的项目目录      # 里面有 raw_data/ 和本项目配置
+claude               # 启动 Claude Code
+```
+然后在对话里：
+```
+/brain 帮我分析库存
+/brain 看看各渠道的销售贡献
+/brain 做一下用户 RFM 分层
+/brain 预测未来一周销量，有没有异常
+/brain 库存和销售一起分析          # 多意图，一次出多份
 ```
 
-编辑 `.env`：
-
-```ini
-DATA_AGENT_API_KEY=sk-你的key
-DATA_AGENT_BASE_URL=https://api.openai.com/v1
-DATA_AGENT_MODEL=gpt-4o-mini
-```
-
-**支持任何 OpenAI 兼容接口**，改 `BASE_URL` 和 `MODEL` 即可：
-
-| 服务商 | BASE_URL | 示例模型 |
-|--------|----------|----------|
-| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` / `gpt-4o` |
-| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
-| 月之暗面 Kimi | `https://api.moonshot.cn/v1` | `moonshot-v1-8k` |
-| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` |
-| 本地 Ollama | `http://localhost:11434/v1` | `qwen2.5` 等 |
-
-> 💡 **小技巧**：如果你想所有项目共用同一把 Key，可以把配置放到主目录的
-> `~/.data-agent.env`（Windows 为 `C:\Users\你\.data-agent.env`），就不必每个项目都建 `.env`。
-
----
-
-## 📖 使用
+### 方式二：直接命令行运行（不依赖 Claude Code，便于自动化/验证）
 
 ```bash
-# 进入有数据文件的目录
-cd D:\my_data
-
-# 方式一：自动扫描当前目录的数据文件（多个时让你选）
-data-agent
-
-# 方式二：直接指定文件
-data-agent sales.csv
+retail-brain --list                 # 列出数据表和识别到的字段
+retail-brain "帮我分析库存"          # 生成报告到 reports/
+retail-brain                        # 不带需求 = 全量分析
+python -m retail_brain "分析销售"    # 等价写法
 ```
 
-启动后会先打印数据概览，然后进入对话模式。直接输入问题即可：
-
-```
-你> 描述一下这份数据的整体情况
-你> 销售额最高的前 10 个产品是什么？画柱状图
-你> 不同产品类别的平均利润对比
-你> 数值列之间的相关性热力图
-你> 按月统计订单数量的趋势
-```
-
-**对话命令：**
-
-| 命令 | 作用 |
-|------|------|
-| `/help` | 显示帮助和提问示例 |
-| `/overview` | 重新显示数据概览 |
-| `/exit` | 退出 |
-
-生成的图表会保存在当前目录的 `data_agent_output/` 文件夹中。
-
----
-
-## 🔒 安全说明
-
-LLM 生成的代码会在**受限命名空间**中执行：
-
-- ✅ 只暴露 `df` / `pd` / `np` / `plt`，以及白名单内的内置函数
-- 🚫 静态拦截 `import os/sys/subprocess`、`open`、`eval`、`exec`、文件读写、网络请求等危险操作
-- 🖼️ 自动捕获标准输出和图表，不会弹窗阻塞
-
-> 这是一个轻量级沙箱，适合**本地受信环境**使用。它能挡住模型的常见误操作，但不是抵御恶意攻击的强隔离方案。
+报告（Markdown + 图表 PNG）会输出到 `reports/` 目录。
 
 ---
 
 ## 🗂️ 项目结构
 
 ```
-data_agent/
-├── cli.py          # CLI 入口与对话循环（rich 美化终端）
-├── config.py       # 配置加载（.env / 环境变量）
-├── data_loader.py  # 数据文件扫描、加载、结构描述
-├── profiler.py     # 统计概览：描述统计/缺失值/相关性
-├── llm.py          # OpenAI 兼容接口客户端 + 返回解析
-└── executor.py     # 代码安全检查与受限执行引擎
-sample_data/
-└── sales.csv       # 示例数据（200 行销售记录）
-tests/
-└── test_core.py    # 核心模块单元测试（不依赖 API）
+.
+├── CLAUDE.md                  # 项目记忆（Claude Code 自动加载）
+├── .claude/commands/brain.md  # /brain 斜杠命令定义
+├── raw_data/                  # 放数据文件
+├── reports/                   # 分析报告输出
+├── retail_brain/
+│   ├── brain.py               # 意图路由 + 调度入口
+│   ├── schema.py              # 字段智能识别
+│   ├── loader.py              # 数据加载 + 表定位
+│   ├── report.py              # 图文报告生成器
+│   └── analytics/             # 8 大分析域模块
+├── scripts/gen_sample_data.py # 生成示例零售数据
+└── tests/                     # 单元测试（24 个，全部通过）
 ```
 
 ---
 
-## 🧪 开发与测试
+## ⚙️ 业务口径（可调整）
+
+默认规则定义在 `CLAUDE.md` 和各 analytics 模块里：
+
+- **周转天数** = 现有库存 ÷ 日均销量
+- **库存预警**：周转 > 90 天=积压；< 14 天=缺货预警；有货无销量=呆滞
+- **ABC 分类**：按库存价值累计 70%/90% 划分 A/B/C
+- **RFM**：R/F/M 三分位高低组合 → 8 大客户分群
+
+需要改阈值（比如积压改成 60 天）？直接告诉 Claude，或修改对应模块的参数。
+
+---
+
+## 🧩 扩展
+
+- **新增字段别名**：编辑 `retail_brain/schema.py` 的 `FIELD_ALIASES`
+- **新增分析维度**：在 `retail_brain/analytics/` 加模块，并在 `brain.py` 的 `INTENTS` 注册关键字
+- **超出标准能力的分析**：Claude 会直接读 `raw_data/` 写 pandas 代码兜底
+
+---
+
+## 🧪 测试
 
 ```bash
 pip install -e ".[dev]"
-pytest -v
+pytest tests/test_retail_brain.py -q
 ```
-
-测试覆盖数据加载、统计、安全检查、代码执行、LLM 返回解析等核心逻辑，**不需要 API Key**。
 
 ---
 
-## ❓ 常见问题
+## 📦 附带：独立对话式 CLI（data-agent）
 
-**Q: 图表里中文显示成方框？**
-A: 程序已自动配置 SimHei / 微软雅黑等中文字体。Windows 通常自带，若仍乱码请安装中文字体。
-
-**Q: 提示 "未检测到 LLM API Key"？**
-A: 检查当前目录是否有 `.env` 文件且 `DATA_AGENT_API_KEY` 已正确填写。
-
-**Q: 可以分析多个文件吗？**
-A: 当前一次加载一个文件。可在对话中先退出再用 `data-agent 另一个文件.csv` 切换。
+仓库还包含一个**通用的对话式数据分析 CLI** `data-agent`（接 LLM API，
+适合任意数据文件的自由问答）。详见 [`docs/data_agent.md`](docs/data_agent.md) 或运行 `data-agent --help`。
 
 ---
 
